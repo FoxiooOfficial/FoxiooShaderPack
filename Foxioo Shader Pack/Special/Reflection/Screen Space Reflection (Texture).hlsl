@@ -110,6 +110,7 @@ float4 Main(in PS_INPUT In, bool _Premultiplied) : SV_TARGET
 
     /* raymarching */
     int _Steps = clamp(_Loop, 0, 1024);
+    //float _Idx = 0.0;
 
     [loop]
     for (int i = 1; i <= _Steps; i++)
