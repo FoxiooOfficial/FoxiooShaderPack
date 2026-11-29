@@ -18,8 +18,8 @@ sampler2D S2D_Image : register(s0) = sampler_state
     MinFilter = Point;
     MagFilter = Point;
     MipFilter = Point;
-    AddressU = Clamp;
-    AddressV = Clamp;
+    AddressU = Border;
+    AddressV = Border;
 };
 
 //sampler2D S2D_Background : register(s1);

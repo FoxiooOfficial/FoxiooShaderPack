@@ -1,0 +1,123 @@
+<effect>
+	<name>Vertex Reflection (Texture)</name>
+		<description>The shader creates a reflection on an object using a vertex shader.</description> 
+			<author>Foxioo</author>
+			<copyright>Copyright (C) 2024-2026 Foxioo</copyright>
+			<website>https://github.com/FoxiooOfficial</website>
+			<BackgroundTexture>0</BackgroundTexture>
+			
+		<parameter>
+			<name>/* Foxioo's Vertex Reflection (Texture) Shader | 2026.11.29 */</name>
+			<property>checkbox</property>
+
+			<variable>_</variable>
+
+			<description>The shader creates a reflection on an object using a vertex shader.</description>
+		</parameter>
+
+			<parameter>
+				<name>Mixing</name>
+				<variable>_Mixing</variable>
+				
+				<description>This variable is responsible for the visibility of the effect.</description>
+
+				<type>float</type>
+
+				<value>1</value>
+			</parameter>
+
+			<parameter>
+				<name>Vector H</name>
+				<variable>_VectorH</variable>
+				<description>This variable defines the scale of reflection along the h-axis relative to the X-axis.</description> 
+
+				<type>float</type>
+
+				<value>1.0</value>
+			</parameter>
+
+			<parameter>
+				<name>Vector V</name>
+				<variable>_VectorV</variable>
+				<description>This variable defines the scale of reflection along the h-axis relative to the Y-axis.</description> 
+
+				<type>float</type>
+
+				<value>0</value>
+			</parameter>
+
+
+			<parameter>
+				<name>Offset Reflection X</name>
+				<variable>_OffsetX</variable>
+				<description>This variable defines the reflection offset along the X-axis.</description> 
+
+				<type>float</type>
+
+				<value>0</value>
+			</parameter>
+
+
+			<parameter>
+				<name>Offset Reflection Y</name>
+				<variable>_OffsetY</variable>
+				<description>This variable defines the reflection offset along the Y-axis.</description> 
+
+				<type>float</type>
+
+				<value>0</value>
+			</parameter>
+
+		
+			<parameter>
+				<name>Footer Position</name>
+				<variable>_Footer</variable>
+				
+				<description>This variable defines an offset for the point where the reflection begins; for example, if your sprite has 2 empty pixels from the bottom edge along the Y-axis, set this variable to 2-otherwise, there will be a gap between the reflection and the "feet."</description>
+
+				<type>float</type>
+
+				<value>0</value>
+			</parameter>
+
+			<parameter>
+				<name>Alpha Reflection</name>
+				<variable>_Alpha</variable>
+				
+				<description>This variable defines the color of the alpha reflection.</description>
+
+				<type>float</type>
+
+				<value>0.85</value>
+			</parameter>
+
+
+			<parameter>
+				<name>Axis</name>
+				<variable>_Axis</variable>
+
+				<description>This variable determines whether the reflection is in the X or Y direction.</description>
+
+				<type>int</type>
+				<property>checkbox</property>
+				<value>1</value>
+			</parameter>
+
+			<parameter>
+				<name>Flip</name>
+				<variable>_Flip</variable>
+
+				<description>Enables/disables flip of reflection</description>
+
+				<type>int</type>
+				<property>checkbox</property>
+				<value>0</value>
+			</parameter>
+
+		<parameter>
+			<name>/*  */</name>
+			<property>checkbox</property>
+
+			<variable>__</variable>
+		</parameter>
+</effect>

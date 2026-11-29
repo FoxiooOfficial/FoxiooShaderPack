@@ -125,6 +125,8 @@ PS_INPUT vs_main(VS_INPUT In)
 
 	Out.Tint = In.Tint;
 	Out.texCoord = In.texCoord + _DirCorner * _PixelPadding;
+	//Out.bgCoord = In.bgCoord + _DirCorner * _PixelPadding;
+
 
 	return Out;
 }
@@ -158,7 +160,7 @@ float4 Demultiply(float4 _Render, bool _Premultiplied)
 
 float4 Main(PS_INPUT In, bool _Premultiplied) : SV_TARGET
 {
-    float4 _Render_Texture = Demultiply(Fun_PixelSample(S2D_Image, S2D_ImageSampler, In.texCoord), _Premultiplied)  * In.Tint;
+    float4 _Render_Texture = Demultiply(Fun_PixelSample(S2D_Image, S2D_ImageSampler, In.texCoord), _Premultiplied) * In.Tint;
     float2 _PixelSize = float2(fPixelWidth, fPixelHeight);
 
     // shadow

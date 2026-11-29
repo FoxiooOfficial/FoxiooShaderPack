@@ -4,12 +4,10 @@
 			<author>Foxioo, (Recreation of an effect from a DELTARUNE created by Toby Fox)</author>
 			<copyright>Copyright (C) 2024-2026 Foxioo</copyright>
 			<website>https://github.com/FoxiooOfficial</website>
-			<BackgroundTexture>0</BackgroundTexture>
 			
 		<parameter>
-			<name>/* Foxioo's Deltarune Lighting System With Shadow (Texture) Shader | 2026.11.28 */</name>
 			<property>checkbox</property>
-
+			<name>/* Foxioo's Deltarune Lighting System With Shadow (Texture) Shader | 2026.11.28 */</name>
 			<variable>_</variable>
 
 			<description>This is a recreation of the lighting effect, including shadow, from DELTARUNE (Chapter 5) by Toby Fox.</description>
