@@ -1,0 +1,75 @@
+/***********************************************************/
+
+/* Copyright (c) 2024-2026 Foxioo */
+/* Project repository page: https://github.com/FoxiooOfficial/FoxiooShaderPack */
+/* MIT License; for more details, see: https://github.com/FoxiooOfficial/FoxiooShaderPack/blob/main/LICENSE */
+/* Information about the shader version can be found in the effect's .xml file */
+
+/***********************************************************/
+
+/* ####################################################### */
+
+//@Begin_fragment
+
+/***********************************************************/
+/* Samplers */
+/***********************************************************/
+
+@group(1) @binding(1) var textureSampler: sampler;
+@group(3) @binding(0) var background: texture_2d<f32>;
+
+fn texture2D(image: texture_2d<f32>, texCoord: vec2f) -> vec4f {
+    return fusionDemultiply(textureSampleLevel(image, textureSampler, texCoord, 0.0));
+}
+
+//uniform float fPixelWidth;
+//uniform float fPixelHeight;
+
+/***********************************************************/
+/* Variables */
+/***********************************************************/
+
+struct Params {
+    parameter0_value: i32,
+    _RenderScale: f32,
+    parameter2_value: i32,
+};
+
+@group(2) @binding(1) var<uniform> params: Params;
+
+/************************************************************/
+/* Main */
+/************************************************************/
+
+struct FragmentInput {
+    @location(0) texCoord: vec2f,
+};
+// Fusion "Premultiplied alpha": fusion.premult is 1.0 when the runtime supplies rgb*a
+// textures and tint and blends the result with one / one-minus-src-alpha.
+fn fusionDemultiply(color: vec4f) -> vec4f {
+    if (fusion.premult != 0.0 && color.a > 0.0) {
+        return vec4f(color.rgb / color.a, color.a);
+    }
+    return color;
+}
+
+fn fusionPremultiply(color: vec4f) -> vec4f {
+    if (fusion.premult != 0.0) {
+        return vec4f(color.rgb * color.a, color.a);
+    }
+    return color;
+}
+
+fn fusionStraightMain(input: FragmentInput) -> vec4f {
+    var _fusionOutput: vec4f = vec4f(0.0);
+    //vec4 _Render_Texture = texture(imgTexture, In) * blendColor;
+        var _Render_Background: vec3f = texture2D(background, input.texCoord  * clamp(params._RenderScale, 0.0, 1.0)).rgb;
+
+        _fusionOutput = vec4f(_Render_Background.rgb, 1.0);
+    return _fusionOutput;
+}
+
+@fragment fn fs_main(input: FragmentInput) -> @location(0) vec4f {
+    return fusionPremultiply(fusionStraightMain(input));
+}
+//@End
