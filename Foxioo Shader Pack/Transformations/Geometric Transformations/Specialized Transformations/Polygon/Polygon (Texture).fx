@@ -1,19 +1,17 @@
 /***********************************************************/
 
-/* Shader author: Foxioo */
-/* Version shader: 1.2 (05.04.2026) */
-/* My GitHub: https://github.com/FoxiooOfficial */
+/* Copyright (c) 2024-2026 Foxioo */
+/* Project repository page: https://github.com/FoxiooOfficial/FoxiooShaderPack */
+/* MIT License; for more details, see: https://github.com/FoxiooOfficial/FoxiooShaderPack/blob/main/LICENSE */
+/* Information about the shader version can be found in the effect's .xml file */
 
-/***********************************************************/
-
-/***********************************************************/
-/* Samplers */
 /***********************************************************/
 
 sampler2D S2D_Image : register(s0) = sampler_state
 {
     MinFilter = Point;
     MagFilter = Point;
+    MipFilter = Point;
 
     AddressU = Border;
     AddressV = Border;
@@ -25,80 +23,52 @@ sampler2D S2D_Image : register(s0) = sampler_state
 /* Variables */
 /***********************************************************/
 
-struct PS_INPUT
-{
-    float4 Tint : COLOR0;
-    float2 texCoord : TEXCOORD0;
-    float2 bgCoord : TEXCOORD1;
-};
-
-struct VS_INPUT
-{
-    float4 Pos          : POSITION;
-    float2 Coord        : TEXCOORD0;
-};
-
-struct VS_OUTPUT
-{
-    float4 Pos          : POSITION;
-    float2 Coord        : TEXCOORD0;
-
-    float3 Polygon      : TEXCOORD1;
-    float  WReflected   : TEXCOORD2; 
-};
-
     float   xA, yA,
             xB, yB,
             xC, yC,
             xD, yD,
-            
-            _Width, _Height,
+
             _Error,
+            //fPixelWidth, fPixelHeight,
 
             _PosX, _PosY,
-            
             _Scale,
             _ScaleX, _ScaleY;
 
-    int     _A, _B, _C, _D; 
+    int     _A, _B, _C, _D;
+
+    float4x4    transformMatrix,
+                projectionMatrix;
+
+struct VS_INPUT
+{
+    float4 Tint     : COLOR0;
+    float2 texCoord : TEXCOORD0;
+    float4 Position : POSITION;
+};
+
+struct VS_OUTPUT
+{
+    float4 Tint       : COLOR0;
+    float2 texCoord   : TEXCOORD0;
+    float4 Position   : POSITION;
+    float3 Polygon    : TEXCOORD1;
+    float  WReflected : TEXCOORD2;
+};
 
 /************************************************************/
 /* Main Vertex */
 /************************************************************/
 
-float4x4 Fun_OrthoMatrix(float _Left, float _Right, float _Bottom, float _Top, float _Near, float _Far)
-{
-    return float4x4(
-        float4(2.0 / (_Right - _Left), 0.0, 0.0, 0.0),
-        float4(0.0, 2.0 / (_Top - _Bottom), 0.0, 0.0),
-        float4(0.0, 0.0, 1.0 / (_Far - _Near), 0.0),
-        float4((_Left + _Right) / (_Left - _Right), (_Top + _Bottom) / (_Bottom - _Top), _Near / (_Near - _Far), 1.0)
-    );
-}
-
-float4x4 Fun_OrthoMatrix_Center(float2 _Pos, float2 _Res, float2 _Z)
-{
-    return Fun_OrthoMatrix(
-        _Pos.x - _Res.x * 0.5, _Pos.x + _Res.x * 0.5,
-        _Pos.y + _Res.y * 0.5, _Pos.y - _Res.y * 0.5,
-        _Z.x, _Z.y
-    );
-}
-
-VS_OUTPUT vs_main(const VS_INPUT In.texCoord)
+VS_OUTPUT vs_main(VS_INPUT In)
 {
     VS_OUTPUT Out;
 
-    /* vertex setup */
-    float4 _Offset = float4(In.texCoord.Coord.x, In.texCoord.Coord.y, 0.0, 0.0);
-    float2 _Resolution = float2(_Width, _Height);
+    float4 _World = mul(In.Position, transformMatrix);
+    Out.Position = mul(_World, projectionMatrix);
 
-    float4x4 _Proj = Fun_OrthoMatrix_Center(_Resolution / 2.0, _Resolution, float2(-1.0, 1.0));
-    Out.Pos = mul(In.Pos - _Offset, _Proj);
-
-    Out.Coord = In.texCoord.Coord;
-
-    /* polygon */
+    Out.Tint = In.Tint;
+    Out.texCoord = In.texCoord;
     float a11 = xC - xB;
     float a12 = xC - xD;
     float b1  = xB + xD - xA - xC;
@@ -151,9 +121,9 @@ VS_OUTPUT vs_main(const VS_INPUT In.texCoord)
             float C21 = (xA * H10 - H00 * yA) * INV_H;
             float C22 = (H00 * H11 - H01 * H10) * INV_H;
 
-            float _U = C00 * In.texCoord.Coord.x + C10 * In.texCoord.Coord.y + C20;
-            float _V = C01 * In.texCoord.Coord.x + C11 * In.texCoord.Coord.y + C21;
-            float _W = C02 * In.texCoord.Coord.x + C12 * In.texCoord.Coord.y + C22;
+            float _U = C00 * In.texCoord.x + C10 * In.texCoord.y + C20;
+            float _V = C01 * In.texCoord.x + C11 * In.texCoord.y + C21;
+            float _W = C02 * In.texCoord.x + C12 * In.texCoord.y + C22;
 
             Out.Polygon = float3(_U, _V, _W);
 
@@ -187,19 +157,17 @@ VS_OUTPUT vs_main(const VS_INPUT In.texCoord)
 /* Main */
 /************************************************************/
 
-float4 ps_main(in float2 In.texCoord : TEXCOORD0, in float3 Polygon : TEXCOORD1, in float WReflected : TEXCOORD2) : COLOR0
+float4 ps_main(VS_OUTPUT In) : COLOR0
 {
-    /* polygon checks */
-    if (isnan(Polygon.z) || isnan(WReflected))                      clip(-1);
-    if (abs(Polygon.z) <= 1e-4)                                     clip(-1);
-    if (Polygon.z * WReflected <= 0)                                clip(-1);
+    if (abs(In.Polygon.z) <= 1e-4)               clip(-1);
+    if (In.Polygon.z * In.WReflected <= 0.0)     clip(-1);
 
-    float2 _UV = float2(Polygon.x, Polygon.y) / Polygon.z;
+    float2 _UV = In.Polygon.xy / In.Polygon.z;
 
-    if (any(_UV < 0.0 || _UV > 1.0))                                clip(-1);
+    if (any(_UV < 0.0) || any(_UV > 1.0))        clip(-1);
 
-    /* pixel shader */
-    return tex2D(S2D_Image, frac(_UV * _Scale * float2(_ScaleX, _ScaleY) + float2(_PosX, _PosY)));
+    _UV = frac(_UV * _Scale * float2(_ScaleX, _ScaleY) + float2(_PosX, _PosY));
+    return tex2D(S2D_Image, _UV) * In.Tint;
 }
 
 /************************************************************/

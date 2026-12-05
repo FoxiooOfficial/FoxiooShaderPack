@@ -7,7 +7,7 @@
 				<BackgroundTexture>1</BackgroundTexture>
 
 		<parameter>
-			<name>/* Foxioo's Tails7 Rendering Ground Base (Switch) [R1.0.x] Shader | 2026.08.20 */</name>
+			<name>/* Foxioo's Tails7 Rendering Ground Base (Switch) [R1.0.x] Shader | 2026.12.04 */</name>
 			<property>checkbox</property>
 			<description>A &quot;base&quot; for the Tails7 engine to work with the perspective system, creating a &quot;Mode 7&quot; effect; primarily intended for legacy versions of Tails7 (R1.0.1, R1.0.2, and R1.0.3)</description>
 			<variable>_</variable>
@@ -275,8 +275,6 @@
 					13: (REPEAT, BORDER);
 					14: (MIRRORED, BORDER);
 					15: (CLAMP, BORDER); //
-
-					Please note that _Looping_Mode from 0 to 15 only works for Direct3D11 and OpenGL (Android, iOS and Mac); For Direct3D9, only 0 to 3 are available.
 				</description>
 
 				<type>int</type>
@@ -328,28 +326,10 @@
 			</parameter>
 			-->
 
-		<parameter>
-			<name>( Compatibility )</name>
-			<property>checkbox</property>
-			<description>Here you will find options that have changed, but you can still achieve the previous effect.</description>
-			<variable>________</variable>
-		</parameter>
-            <parameter>
-                <name>Is Fusion Version Older Than 296?</name>
-                <variable>_Is_Pre_296_Build</variable>
-                <property>checkbox</property>
-                
-                <description>(Only applies to Android and iOS!) This variable determines whether to use the newer background formatting. In Clickteam Fusion 2.5 for build 295.10 and earlier, the background texture was flipped along the Y axis, but this was changed in build 296.1. Check this option if you are using an older build!</description>
-
-                <type>int</type>
-
-                <value>0</value>
-            </parameter>
-
         <parameter>
             <name>/* */</name>
             <property>checkbox</property>
-            <variable>_________</variable>
+            <variable>________</variable>
         </parameter>
 
 

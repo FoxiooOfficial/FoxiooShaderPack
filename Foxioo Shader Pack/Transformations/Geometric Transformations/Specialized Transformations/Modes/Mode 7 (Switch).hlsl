@@ -1,8 +1,9 @@
 /***********************************************************/
 
-/* Shader author: Foxioo */
-/* Version shader: 2.0 (21.03.2026) */
-/* My GitHub: https://github.com/FoxiooOfficial */
+/* Copyright (c) 2024-2026 Foxioo */
+/* Project repository page: https://github.com/FoxiooOfficial/FoxiooShaderPack */
+/* MIT License; for more details, see: https://github.com/FoxiooOfficial/FoxiooShaderPack/blob/main/LICENSE */
+/* Information about the shader version can be found in the effect's .xml file */
 
 /***********************************************************/
 
@@ -51,10 +52,7 @@ cbuffer PS_VARIABLES : register(b0)
     int _Looping_Mode;
     bool _Render_Sky;
     bool _Blending_Mode;
-    bool ________;    
-
-	bool _Is_Pre_296_Build;
-	bool _________;
+    bool ________;
 };
 
 struct PS_INPUT
