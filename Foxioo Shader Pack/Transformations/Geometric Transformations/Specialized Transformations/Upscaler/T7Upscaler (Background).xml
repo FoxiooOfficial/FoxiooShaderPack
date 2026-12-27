@@ -1,0 +1,45 @@
+<effect>
+	<name>Tails7 Render Upscaler (Background)</name>
+		<description>Shader created for upscaling the Tails7 render.</description> 
+			<author>Foxioo</author>
+			<copyright>Copyright (C) 2024-2026 Foxioo</copyright>
+			<website>https://github.com/FoxiooOfficial</website>
+				<BackgroundTexture>1</BackgroundTexture>
+				<dx8>yes</dx8>
+				
+				<PSVersion>1.4</PSVersion>
+				<sampler>
+					<index>1</index>
+					<filter>point</filter>
+					<addressU>clamp</addressU>
+					<addressV>clamp</addressV>
+				</sampler>
+
+		<parameter>
+			<name>/* Foxioo's Tails7 Render Upscaler (Background) | 2026.11.30 */</name>
+			<property>checkbox</property>
+
+			<variable>_</variable>
+
+			<description>Shader created for upscaling the Tails7 render.</description>
+		</parameter>
+
+			<parameter>
+				<name>Render Scale</name>
+				<variable>_RenderScale</variable>
+				
+				<description>A variable representing the scale, where 1 equals 100% of the render, 0.5 equals 50% of the render, etc. (constrained between 0 and 1)</description>
+
+				<type>float</type>
+
+				<value>0.5</value>
+			</parameter>
+
+
+        <parameter>
+            <name>/* */</name>
+            <property>checkbox</property>
+            <variable>__</variable>
+        </parameter>
+
+</effect>

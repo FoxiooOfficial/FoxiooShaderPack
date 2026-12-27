@@ -1,8 +1,9 @@
 /***********************************************************/
 
-/* Shader author: Foxioo */
-/* Version shader: 2.0 (21.03.2026) */
-/* My GitHub: https://github.com/FoxiooOfficial */
+/* Copyright (c) 2024-2026 Foxioo */
+/* Project repository page: https://github.com/FoxiooOfficial/FoxiooShaderPack */
+/* MIT License; for more details, see: https://github.com/FoxiooOfficial/FoxiooShaderPack/blob/main/LICENSE */
+/* Information about the shader version can be found in the effect's .xml file */
 
 /***********************************************************/
 
@@ -68,20 +69,20 @@ struct PS_INPUT
 /* Mode 7 */
 /***********************************************************/
 
-float2 Fun_Mode7(float2 In.texCoord)
+float2 Fun_Mode7(float2 In)
 {
     /* THE REAL, M O D E  7  E F F E C T (the best function :3) */
 
         /* Perspective */
-        float2 _UV = In.texCoord / (In.texCoord.y * _Distortion - 0.5);
+        float2 _UV = In / (In.y * _Distortion - 0.5);
 
     return _UV * _PosZ;
 }
 
 
-float2 Fun_Rotation(float2 In.texCoord, float2 _Pivot, float _Mul, float _Off, float _Rot, float _RotSub)
+float2 Fun_Rotation(float2 In, float2 _Pivot, float _Mul, float _Off, float _Rot, float _RotSub)
 {
-    float2 _UV = float2(In.texCoord.x + _Pivot.x, In.texCoord.y + _Pivot.y) * _Mul;
+    float2 _UV = float2(In.x + _Pivot.x, In.y + _Pivot.y) * _Mul;
 
     float _Rot_Temp = (_Rot - _RotSub) * RAD;
 
@@ -106,6 +107,37 @@ float2 Fun_Rotation(float2 In.texCoord, float2 _Pivot, float _Mul, float _Off, f
     return _UV;
 }
 
+float Fun_Loop(float _UV, int _Mode)
+{
+    if(_Mode == 0) return frac(_UV);
+    else if(_Mode == 1) return abs(frac(_UV / 2.0) * 2.0 - 1.0);
+    else if(_Mode == 2) return clamp(_UV, 0.0, 1.0);
+    else return _UV;
+}
+
+bool Fun_CheckEdge(float _UV, int _Mode) { return (_Mode == 3 && (_UV < 0.0 || _UV > 1.0)); }
+
+void Fun_SetLoop(int _Looping, out int2 _Mode)
+{
+    if(_Looping == 0) _Mode = int2(0, 0);
+    else if(_Looping == 1) _Mode = int2(1, 1);
+    else if(_Looping == 2) _Mode = int2(2, 2);
+    else if(_Looping == 3) _Mode = int2(3, 3);
+    else if(_Looping == 4) _Mode = int2(1, 0);
+    else if(_Looping == 5) _Mode = int2(2, 0);
+    else if(_Looping == 6) _Mode = int2(3, 0);
+    else if(_Looping == 7) _Mode = int2(0, 1);
+    else if(_Looping == 8) _Mode = int2(2, 1);
+    else if(_Looping == 9) _Mode = int2(3, 1);
+    else if(_Looping == 10) _Mode = int2(0, 2);
+    else if(_Looping == 11) _Mode = int2(1, 2);
+    else if(_Looping == 12) _Mode = int2(3, 2);
+    else if(_Looping == 13) _Mode = int2(0, 3);
+    else if(_Looping == 14) _Mode = int2(1, 3);
+    else if(_Looping == 15) _Mode = int2(2, 3);
+    else _Mode = int2(2, 2);
+}
+
 /************************************************************/
 /* Main */
 /************************************************************/
@@ -114,16 +146,12 @@ PS_OUTPUT ps_main(float2 In: TEXCOORD)
 {   
     PS_OUTPUT Out;
 
-    /* _RotY -> Rotation around the CENTER of the screen (camera viewpoint) */
-    In.texCoord = Fun_Rotation(In.texCoord, float2(_RotYPointX, _RotYPointY), 1.0, 0.5, _RotY, 180.0);
+    In = Fun_Rotation(In, float2(_RotYPointX, _RotYPointY), 1.0, 0.5, _RotY, 180.0);
 
-    /* _RotZ -> Y-axis offset of texCoords; Pseudo-3D (possibly true 3D in the future...? i NEED ps_3_0!!!!) */
-    In.texCoord.y += _RotZ * RAD;
-    In.texCoord.x += _OffsetX - 0.5; /* ALSO OFFSET IN X AXIS RAHHHHHHH */
+    In.y += _RotZ * RAD;
+    In.x += _OffsetX - 0.5;
 
-    /* Set Mode 7 Distortion! -> Set perspective depth OR orthographic projection!!! */
-    /* TODO: add option to change the POV */
-    float2 _UV = Fun_Mode7(In.texCoord);
+    float2 _UV = Fun_Mode7(In);
 
         /* _PosX -> Camera rotation AROUND ITSELF */
         _UV = Fun_Rotation(_UV, float2(_RotXPointX, _RotXPointY), 0.5, 0.0, _RotX, 0.0);
@@ -149,31 +177,19 @@ PS_OUTPUT ps_main(float2 In: TEXCOORD)
 
             /* "Looping Mode"
                 Specifies how the texture should loop
-                TODO: if possible (probably not for ps_2_x), add all 16 looping modes
-
-                I DON'T KNOW WHY THIS "OPTIMIZATION" WORKS, BUT IT DOES;
-                the shader fits into the temporary registers (31) because there are no IF/ELSE statements
-
-                    that's how it was originally supposed to be: 
-                    if      (_Looping_Mode == 0) _UV = frac(_UV);
-                    else if (_Looping_Mode == 1) _UV = abs(frac(_UV / 2.0) * 2.0 - 1.0);
-                    else if (_Looping_Mode == 2) _UV = range(_UV, 0.0, 0.999);
             */
-            float2 _UV_REPEAT = frac(_UV);
-            float2 _UV_MIRROR = abs(frac(_UV / 2.0) * 2.0 - 1.0);
-            float2 _UV_CLAMP  = clamp(_UV, 0.0, 0.999);
+            int2 _Mode;
+            float2 _In_Orginal = _UV;
+            Fun_SetLoop(_Looping_Mode, _Mode);
 
-                float _1 = step(0.5, _Looping_Mode); /* It's Looping Mode >= 1? */
-                float _2 = step(1.5, _Looping_Mode); /* It's Looping Mode >= 2? */
-                float _3 = step(2.5, _Looping_Mode); /* It's Looping Mode >= 3? */
+                _UV = float2(
+                    Fun_Loop(_UV.x, _Mode.x),
+                    Fun_Loop(_UV.y, _Mode.y)
+                );
 
-                _UV = lerp(
-                            _UV_REPEAT,         /* IF _Looping_Mode <= 0;   Return REPEAT! */
-                            lerp(_UV_MIRROR,    /* IF _Looping_Mode == 1;   Return MIRROR! */
-                            lerp(_UV_CLAMP,     /* IF _Looping_Mode == 2;   Return CLAMP!  */
-                            _UV,                /* ELSE;                    Return BORDER! */
-                        _3), _2), _1);
-                /* HEL YEA */
+            if(Fun_CheckEdge(_In_Orginal.x, _Mode.x) || Fun_CheckEdge(_In_Orginal.y, _Mode.y)) discard;
+            /* HEL YEA */
+
 
         /* Rendering */
         float4 _Render_Texture = tex2D(S2D_Image, _UV);
@@ -190,7 +206,7 @@ PS_OUTPUT ps_main(float2 In: TEXCOORD)
 
             (i have to comment on this because the code is becoming less readable due to optimization :sob:)
         */
-        _Render *= lerp(abs(step(0.0, _PosZ) - step(0.5, In.texCoord.y * _Distortion)), 1.0, _Render_Sky);
+        _Render *= lerp(abs(step(0.0, _PosZ) - step(0.5, In.y * _Distortion)), 1.0, _Render_Sky);
 
     Out.Color = _Render;
     return Out;
@@ -200,4 +216,4 @@ PS_OUTPUT ps_main(float2 In: TEXCOORD)
 /* Tech Main */
 /************************************************************/
 
-technique tech_main { pass P0 { PixelShader = compile ps_2_0 ps_main(); } }
+technique tech_main { pass P0 { PixelShader = compile ps_3_0 ps_main(); } }

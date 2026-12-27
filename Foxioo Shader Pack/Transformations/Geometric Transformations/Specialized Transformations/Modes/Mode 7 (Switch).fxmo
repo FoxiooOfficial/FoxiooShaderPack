@@ -1,8 +1,9 @@
 /***********************************************************/
 
-/* Shader author: Foxioo */
-/* Version shader: 2.0 (21.03.2026) */
-/* My GitHub: https://github.com/FoxiooOfficial */
+/* Copyright (c) 2024-2026 Foxioo */
+/* Project repository page: https://github.com/FoxiooOfficial/FoxiooShaderPack */
+/* MIT License; for more details, see: https://github.com/FoxiooOfficial/FoxiooShaderPack/blob/main/LICENSE */
+/* Information about the shader version can be found in the effect's .xml file */
 
 /***********************************************************/
 
@@ -91,8 +92,6 @@ uniform int _Looping_Mode;
 uniform bool _Render_Sky;
 uniform bool _Blending_Mode;
 
-
-
 /***********************************************************/
 /* Mode 7 */
 /***********************************************************/
@@ -174,14 +173,9 @@ ivec2 Fun_SetLoop(int _Looping)
 
 out vec4 fragColor;
 void main(void)
-{   
-    vec2 In_Background = vec2(In.x, 1.0 - In.y);
-    
+{  
     /* _RotY -> Rotation around the CENTER of the screen (camera viewpoint) */
     vec2 In_RotY;
-    if(_Is_Pre_296_Build && _Blending_Mode)
-        In_RotY = Fun_Rotation(In_Background, vec2(_RotYPointX, _RotYPointY), 1.0, 0.5, _RotY, 180.0);
-    else
         In_RotY = Fun_Rotation(In, vec2(_RotYPointX, _RotYPointY), 1.0, 0.5, _RotY, 180.0);
 
     /* _RotZ -> Y-axis offset of texCoords; */
